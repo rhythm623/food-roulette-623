@@ -3,9 +3,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18251c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Food Roulette">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
 <title>Food Roulette 623</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -16,10 +23,25 @@ body{
  min-height:100vh;
  text-align:center;
 }
-main{max-width:500px;margin:auto;padding:24px 18px}
-h1{color:#ffcf69;font-size:34px;margin:12px 0 0}
-.brand{font-size:32px;letter-spacing:12px;color:#ffcf69;font-weight:bold}
-.tagline{color:#c4d6c6;margin-bottom:30px}
+main{
+ max-width:500px;
+ margin:auto;
+ padding:24px 18px;
+ padding-top:max(24px,env(safe-area-inset-top));
+ padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+.logo{
+ width:180px;
+ height:180px;
+ border-radius:28px;
+ margin:10px auto;
+ box-shadow:0 0 24px #0008;
+}
+.tagline{
+ color:#ffcf69;
+ font-size:18px;
+ margin-bottom:26px;
+}
 button,select{
  width:100%;
  padding:17px;
@@ -30,6 +52,7 @@ button,select{
  font-weight:bold;
  cursor:pointer;
 }
+button:disabled{opacity:.65}
 .menu{
  background:#314b38;
  color:white;
@@ -77,7 +100,13 @@ button,select{
  place-items:center;
  font-size:42px;
 }
-.pointer{color:#ffcf69;font-size:30px;margin-bottom:-25px;position:relative;z-index:2}
+.pointer{
+ color:#ffcf69;
+ font-size:30px;
+ margin-bottom:-25px;
+ position:relative;
+ z-index:2;
+}
 #result{
  font-size:26px;
  font-weight:bold;
@@ -88,73 +117,153 @@ button,select{
 footer{
  color:#a6bba9;
  font-size:12px;
- margin-top:35px;
+ margin-top:30px;
  line-height:1.8;
+}
+.status{
+ display:inline-block;
+ background:#314b38;
+ color:#d2ead5;
+ padding:7px 12px;
+ border-radius:20px;
+ font-size:12px;
+ margin-bottom:15px;
 }
 [hidden]{display:none!important}
 </style>
 </head>
+
 <body>
 <main>
-<div style="font-size:52px">🍴</div>
-<h1>FOOD ROULETTE</h1>
-<div class="brand">623</div>
+
+<img class="logo" src="./icon-512.png"
+alt="Food Roulette 623">
+
 <p class="tagline">Less deciding. More eating.</p>
 
+<div class="status" id="status">
+Checking connection...
+</div>
+
 <section id="home">
+
 <button class="menu" onclick="show('roulette')">
 🎡 Spin the Roulette
 <small>Let fate choose your meal.</small>
 </button>
+
 <button class="menu" onclick="coming('What’s in My Kitchen?')">
 🥦 What's in My Kitchen?
 <small>Turn your ingredients into meals.</small>
 </button>
+
 <button class="menu" onclick="coming('Recipe Finder')">
 👨‍🍳 Recipe Finder
 <small>Discover something delicious.</small>
 </button>
+
 <button class="menu" onclick="coming('Restaurant Finder')">
 📍 Restaurant Finder
 <small>Find somewhere to eat.</small>
 </button>
+
+<button class="secondary" onclick="show('install')">
+📱 Install Food Roulette
+</button>
+
 </section>
 
 <section id="roulette" hidden>
+
 <div class="panel">
+
 <h2>What are we eating?</h2>
+
 <label for="meal">Choose your meal time</label>
+
 <select id="meal">
 <option value="any">Surprise Me!</option>
 <option value="breakfast">Breakfast</option>
 <option value="lunch">Lunch</option>
 <option value="dinner">Dinner</option>
 </select>
+
 <div class="pointer">▼</div>
-<div class="wheel" id="wheel"><span>🍴</span></div>
-<div id="result" aria-live="polite">Ready to spin?</div>
-<button class="gold" id="spinButton" onclick="spin()">🎡 SPIN THE ROULETTE</button>
+<div class="wheel" id="wheel">
+<span>🍴</span>
 </div>
-<button class="secondary" onclick="show('home')">🏠 Home Menu</button>
+
+<div id="result" aria-live="polite">
+Ready to spin?
+</div>
+
+<button class="gold" id="spinButton" onclick="spin()">
+🎡 SPIN THE ROULETTE
+</button>
+
+</div>
+
+<button class="secondary" onclick="show('home')">
+🏠 Home Menu
+</button>
+
 </section>
 
 <section id="future" hidden>
+
 <div class="panel">
 <h2 id="futureTitle"></h2>
 <p>🚧 Coming in a future update!</p>
 <p>We're cooking up something special.</p>
 </div>
-<button class="secondary" onclick="show('home')">🏠 Home Menu</button>
+
+<button class="secondary" onclick="show('home')">
+🏠 Home Menu
+</button>
+
+</section>
+
+<section id="install" hidden>
+
+<div class="panel">
+<h2>📱 Install Food Roulette 623</h2>
+
+<h3>iPhone and iPad</h3>
+<p>Open this website in Safari.</p>
+<p>Tap Share → Add to Home Screen.</p>
+<p>Enable Open as Web App if shown.</p>
+<p>Tap Add.</p>
+
+<h3>Android</h3>
+<p>Open in Chrome and tap the browser menu.</p>
+<p>Select Install App or Add to Home Screen.</p>
+
+<p>Free. No App Store required.</p>
+
+<button class="gold" id="installButton" hidden>
+Install App
+</button>
+
+</div>
+
+<button class="secondary" onclick="show('home')">
+🏠 Home Menu
+</button>
+
 </section>
 
 <footer>
 Made with He[ART]. Built with Passion.<br>
-Project 623 • Food Roulette 623<br>
-Version 1.0 • November 30, 2026
+Project 623 • Project #08<br>
+Food Roulette 623<br>
+Version 1.1 • PWA Edition<br>
+November 30, 2026
 </footer>
+
 </main>
 
 <script>
+
 const meals={
  breakfast:[
  "🥞 Pancakes","🍳 Eggs and Toast",
@@ -179,12 +288,13 @@ const meals={
  "🍗 Fried Chicken","🐟 Garlic Butter Tilapia"
  ]
 };
+
 let rotation=0;
 let last="";
 let busy=false;
 
 function show(page){
- ["home","roulette","future"].forEach(id=>{
+ ["home","roulette","future","install"].forEach(id=>{
  document.getElementById(id).hidden=id!==page;
  });
  window.scrollTo(0,0);
@@ -198,18 +308,28 @@ function coming(name){
 function spin(){
  if(busy)return;
  busy=true;
+
  const button=document.getElementById("spinButton");
  const result=document.getElementById("result");
  const category=document.getElementById("meal").value;
+
  const pool=category==="any"?
- Object.values(meals).flat():meals[category];
+ [...new Set(Object.values(meals).flat())]:meals[category];
+
  const choices=pool.filter(food=>food!==last);
- const selected=choices[Math.floor(Math.random()*choices.length)];
+
+ const selected=choices[
+ Math.floor(Math.random()*choices.length)
+ ];
+
  button.disabled=true;
  result.textContent="Deciding your meal...";
+
  rotation+=1080+Math.floor(Math.random()*360);
+
  document.getElementById("wheel").style.transform=
  "rotate("+rotation+"deg)";
+
  setTimeout(()=>{
  last=selected;
  result.textContent=selected;
@@ -218,6 +338,53 @@ function spin(){
  busy=false;
  },1400);
 }
+
+function updateStatus(){
+ document.getElementById("status").textContent=
+ navigator.onLine?"🟢 Online":"🟡 Offline Mode";
+}
+
+window.addEventListener("online",updateStatus);
+window.addEventListener("offline",updateStatus);
+updateStatus();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",async ()=>{
+ try{
+ await navigator.serviceWorker.register("./sw.js");
+ await navigator.serviceWorker.ready;
+
+ const cache=await caches.open("food-roulette-623-v1.1");
+ await cache.addAll([
+ "./icon-192.png",
+ "./icon-512.png"
+ ]);
+
+ console.log("PWA offline assets cached");
+ }catch(error){
+ console.log("PWA setup error:",error);
+ }
+ });
+}
+
+let deferredPrompt=null;
+
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredPrompt=event;
+ document.getElementById("installButton").hidden=false;
+});
+
+document.getElementById("installButton")
+.addEventListener("click",async ()=>{
+ if(!deferredPrompt)return;
+ await deferredPrompt.prompt();
+ await deferredPrompt.userChoice;
+ deferredPrompt=null;
+ document.getElementById("installButton").hidden=true;
+});
+
 </script>
 </body>
 </html>
+
