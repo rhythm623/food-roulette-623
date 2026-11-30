@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Food Roulette 623",
+  "short_name": "Food Roulette",
+  "description": "Less deciding. More eating.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#18251c",
+  "theme_color": "#18251c",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
