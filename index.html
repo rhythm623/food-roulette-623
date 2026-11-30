@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#18251c">
+<title>Food Roulette 623</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#101a13,#294332);
+ color:white;
+ min-height:100vh;
+ text-align:center;
+}
+main{max-width:500px;margin:auto;padding:24px 18px}
+h1{color:#ffcf69;font-size:34px;margin:12px 0 0}
+.brand{font-size:32px;letter-spacing:12px;color:#ffcf69;font-weight:bold}
+.tagline{color:#c4d6c6;margin-bottom:30px}
+button,select{
+ width:100%;
+ padding:17px;
+ margin:7px 0;
+ border:0;
+ border-radius:16px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.menu{
+ background:#314b38;
+ color:white;
+ text-align:left;
+ border:1px solid #526c55;
+}
+.menu small{
+ display:block;
+ font-weight:normal;
+ margin-top:7px;
+ color:#c4d6c6;
+}
+.gold{background:#ffcf69;color:#18251c}
+.secondary{background:#314b38;color:white}
+.panel{
+ background:#23392a;
+ padding:22px;
+ border-radius:24px;
+ margin:20px 0;
+ border:1px solid #526c55;
+}
+.wheel{
+ width:200px;
+ height:200px;
+ border-radius:50%;
+ margin:20px auto;
+ background:conic-gradient(
+ #e5ad42 0deg 60deg,
+ #567a50 60deg 120deg,
+ #c65c38 120deg 180deg,
+ #e5ad42 180deg 240deg,
+ #567a50 240deg 300deg,
+ #c65c38 300deg 360deg);
+ border:7px solid #ffcf69;
+ display:grid;
+ place-items:center;
+ transition:transform 1.3s ease-out;
+}
+.wheel span{
+ background:#18251c;
+ border-radius:50%;
+ width:85px;
+ height:85px;
+ display:grid;
+ place-items:center;
+ font-size:42px;
+}
+.pointer{color:#ffcf69;font-size:30px;margin-bottom:-25px;position:relative;z-index:2}
+#result{
+ font-size:26px;
+ font-weight:bold;
+ color:#ffcf69;
+ min-height:65px;
+ padding:12px;
+}
+footer{
+ color:#a6bba9;
+ font-size:12px;
+ margin-top:35px;
+ line-height:1.8;
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:52px">🍴</div>
+<h1>FOOD ROULETTE</h1>
+<div class="brand">623</div>
+<p class="tagline">Less deciding. More eating.</p>
+
+<section id="home">
+<button class="menu" onclick="show('roulette')">
+🎡 Spin the Roulette
+<small>Let fate choose your meal.</small>
+</button>
+<button class="menu" onclick="coming('What’s in My Kitchen?')">
+🥦 What's in My Kitchen?
+<small>Turn your ingredients into meals.</small>
+</button>
+<button class="menu" onclick="coming('Recipe Finder')">
+👨‍🍳 Recipe Finder
+<small>Discover something delicious.</small>
+</button>
+<button class="menu" onclick="coming('Restaurant Finder')">
+📍 Restaurant Finder
+<small>Find somewhere to eat.</small>
+</button>
+</section>
+
+<section id="roulette" hidden>
+<div class="panel">
+<h2>What are we eating?</h2>
+<label for="meal">Choose your meal time</label>
+<select id="meal">
+<option value="any">Surprise Me!</option>
+<option value="breakfast">Breakfast</option>
+<option value="lunch">Lunch</option>
+<option value="dinner">Dinner</option>
+</select>
+<div class="pointer">▼</div>
+<div class="wheel" id="wheel"><span>🍴</span></div>
+<div id="result" aria-live="polite">Ready to spin?</div>
+<button class="gold" id="spinButton" onclick="spin()">🎡 SPIN THE ROULETTE</button>
+</div>
+<button class="secondary" onclick="show('home')">🏠 Home Menu</button>
+</section>
+
+<section id="future" hidden>
+<div class="panel">
+<h2 id="futureTitle"></h2>
+<p>🚧 Coming in a future update!</p>
+<p>We're cooking up something special.</p>
+</div>
+<button class="secondary" onclick="show('home')">🏠 Home Menu</button>
+</section>
+
+<footer>
+Made with He[ART]. Built with Passion.<br>
+Project 623 • Food Roulette 623<br>
+Version 1.0 • November 30, 2026
+</footer>
+</main>
+
+<script>
+const meals={
+ breakfast:[
+ "🥞 Pancakes","🍳 Eggs and Toast",
+ "🥓 Bacon and Eggs","🧇 Waffles",
+ "🍚 Filipino Breakfast","🥣 Oatmeal",
+ "🍞 French Toast","🌯 Breakfast Burrito",
+ "🥯 Bagel and Cream Cheese"
+ ],
+ lunch:[
+ "🍔 Burgers","🌮 Tacos","🥪 Sandwiches",
+ "🍕 Pizza","🥗 Chicken Salad",
+ "🍜 Ramen","🍗 Chicken Wings",
+ "🍚 Fried Rice","🌯 Burritos",
+ "🍲 Soup and Sandwich"
+ ],
+ dinner:[
+ "🍗 Chicken Adobo","🥩 Steak and Potatoes",
+ "🍝 Spaghetti","🍣 Sushi","🍛 Chicken Curry",
+ "🐟 Grilled Salmon","🍖 BBQ Ribs",
+ "🍲 Sinigang","🍕 Pizza","🍜 Pancit",
+ "🍚 Teriyaki Chicken","🌮 Taco Night",
+ "🍗 Fried Chicken","🐟 Garlic Butter Tilapia"
+ ]
+};
+let rotation=0;
+let last="";
+let busy=false;
+
+function show(page){
+ ["home","roulette","future"].forEach(id=>{
+ document.getElementById(id).hidden=id!==page;
+ });
+ window.scrollTo(0,0);
+}
+
+function coming(name){
+ document.getElementById("futureTitle").textContent=name;
+ show("future");
+}
+
+function spin(){
+ if(busy)return;
+ busy=true;
+ const button=document.getElementById("spinButton");
+ const result=document.getElementById("result");
+ const category=document.getElementById("meal").value;
+ const pool=category==="any"?
+ Object.values(meals).flat():meals[category];
+ const choices=pool.filter(food=>food!==last);
+ const selected=choices[Math.floor(Math.random()*choices.length)];
+ button.disabled=true;
+ result.textContent="Deciding your meal...";
+ rotation+=1080+Math.floor(Math.random()*360);
+ document.getElementById("wheel").style.transform=
+ "rotate("+rotation+"deg)";
+ setTimeout(()=>{
+ last=selected;
+ result.textContent=selected;
+ button.textContent="🔄 SPIN AGAIN";
+ button.disabled=false;
+ busy=false;
+ },1400);
+}
+</script>
+</body>
+</html>
