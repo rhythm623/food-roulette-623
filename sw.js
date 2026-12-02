@@ -1,6 +1,6 @@
 
 
-const CACHE = "food-roulette-623-v1.2";
+const CACHE = "food-roulette-623-v1.3";
 
 const FILES = [
   "./",
