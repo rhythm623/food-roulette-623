@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,15 +43,24 @@ main{
  font-size:18px;
  margin-bottom:26px;
 }
-button,select{
+button,select,textarea{
  width:100%;
  padding:17px;
  margin:7px 0;
  border:0;
  border-radius:16px;
  font-size:17px;
+}
+button,select{
  font-weight:bold;
  cursor:pointer;
+}
+textarea{
+ min-height:140px;
+ font-family:Arial,sans-serif;
+ resize:vertical;
+ background:#f4f7f4;
+ color:#18251c;
 }
 button:disabled{opacity:.65}
 .menu{
@@ -129,6 +139,32 @@ footer{
  font-size:12px;
  margin-bottom:15px;
 }
+.recipe{
+ background:#18251c;
+ border:1px solid #526c55;
+ border-radius:18px;
+ padding:18px;
+ margin-top:18px;
+ text-align:left;
+ line-height:1.6;
+}
+.recipe h2,.recipe h3{
+ color:#ffcf69;
+}
+.recipe ul,.recipe ol{
+ padding-left:22px;
+}
+.success{color:#a9e6ae}
+.notice{
+ color:#ffcf69;
+ font-size:14px;
+ line-height:1.6;
+}
+.hint{
+ color:#c4d6c6;
+ font-size:14px;
+ line-height:1.5;
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -152,9 +188,9 @@ Checking connection...
 <small>Let fate choose your meal.</small>
 </button>
 
-<button class="menu" onclick="coming('What’s in My Kitchen?')">
+<button class="menu" onclick="show('kitchen')">
 🥦 What's in My Kitchen?
-<small>Turn your ingredients into meals.</small>
+<small>Make something delicious with what you have.</small>
 </button>
 
 <button class="menu" onclick="coming('Recipe Finder')">
@@ -176,7 +212,6 @@ Checking connection...
 <section id="roulette" hidden>
 
 <div class="panel">
-
 <h2>What are we eating?</h2>
 
 <label for="meal">Choose your meal time</label>
@@ -200,6 +235,52 @@ Ready to spin?
 <button class="gold" id="spinButton" onclick="spin()">
 🎡 SPIN THE ROULETTE
 </button>
+</div>
+
+<button class="secondary" onclick="show('home')">
+🏠 Home Menu
+</button>
+</section>
+
+<section id="kitchen" hidden>
+
+<div class="panel">
+
+<h2>🥦 What's in My Kitchen?</h2>
+
+<p>Tell me what you have, and I'll tell you what you can cook.</p>
+
+<label for="ingredients">Your available ingredients</label>
+
+<textarea id="ingredients"
+placeholder="Example: eggs, cooked rice, garlic, soy sauce"></textarea>
+
+<p class="hint">
+Separate ingredients with commas or new lines.
+Include oil, butter, seasonings and other staples only if you have them.
+Specify cooked rice or cooked meat when applicable.
+</p>
+
+<button class="gold" onclick="findMeal()">
+👨‍🍳 FIND MY MEAL
+</button>
+
+<div id="kitchenResult" aria-live="polite"></div>
+
+<button class="gold" id="anotherMeal"
+onclick="nextMeal()" hidden>
+🔄 Find Another Meal
+</button>
+
+<button class="secondary" onclick="clearKitchen()">
+Clear Ingredients
+</button>
+
+<p class="hint">
+Recipes serve approximately one person.
+Check your available quantities before cooking.
+Water for cooking is assumed.
+</p>
 
 </div>
 
@@ -210,7 +291,6 @@ Ready to spin?
 </section>
 
 <section id="future" hidden>
-
 <div class="panel">
 <h2 id="futureTitle"></h2>
 <p>🚧 Coming in a future update!</p>
@@ -220,7 +300,6 @@ Ready to spin?
 <button class="secondary" onclick="show('home')">
 🏠 Home Menu
 </button>
-
 </section>
 
 <section id="install" hidden>
@@ -243,21 +322,19 @@ Ready to spin?
 <button class="gold" id="installButton" hidden>
 Install App
 </button>
-
 </div>
 
 <button class="secondary" onclick="show('home')">
 🏠 Home Menu
 </button>
-
 </section>
 
 <footer>
 Made with He[ART]. Built with Passion.<br>
 Project 623 • Project #08<br>
 Food Roulette 623<br>
-Version 1.1 • PWA Edition<br>
-November 30, 2026
+Version 1.2 • Kitchen Edition<br>
+December 2, 2026
 </footer>
 
 </main>
@@ -294,7 +371,8 @@ let last="";
 let busy=false;
 
 function show(page){
- ["home","roulette","future","install"].forEach(id=>{
+ ["home","roulette","kitchen","future","install"]
+ .forEach(id=>{
  document.getElementById(id).hidden=id!==page;
  });
  window.scrollTo(0,0);
@@ -317,7 +395,6 @@ function spin(){
  [...new Set(Object.values(meals).flat())]:meals[category];
 
  const choices=pool.filter(food=>food!==last);
-
  const selected=choices[
  Math.floor(Math.random()*choices.length)
  ];
@@ -339,6 +416,561 @@ function spin(){
  },1400);
 }
 
+// KITCHEN EDITION
+
+const aliases={
+ "egg":"eggs",
+ "white rice":"rice",
+ "uncooked rice":"rice",
+ "raw rice":"rice",
+ "leftover rice":"cooked rice",
+ "cooked white rice":"cooked rice",
+ "day old rice":"cooked rice",
+ "potato":"potatoes",
+ "tomato":"tomatoes",
+ "onions":"onion",
+ "carrots":"carrot",
+ "bananas":"banana",
+ "apples":"apple",
+ "canned tuna":"tuna",
+ "tuna in water":"tuna",
+ "tuna in oil":"tuna",
+ "canned beans":"beans",
+ "cooked beans":"beans",
+ "black beans":"beans",
+ "canned black beans":"beans",
+ "pinto beans":"beans",
+ "spaghetti":"pasta",
+ "macaroni":"pasta",
+ "olive oil":"oil",
+ "vegetable oil":"oil",
+ "cooking oil":"oil",
+ "canola oil":"oil",
+ "cheddar cheese":"cheese",
+ "mozzarella":"cheese",
+ "sliced cheese":"cheese",
+ "tortillas":"tortilla",
+ "rolled oats":"oats",
+ "oatmeal":"oats",
+ "chicken breast":"chicken",
+ "chicken thighs":"chicken",
+ "raw chicken":"chicken",
+ "leftover chicken":"cooked chicken",
+ "ground beef":"beef",
+ "peanutbutter":"peanut butter",
+ "garlic cloves":"garlic",
+ "bell peppers":"bell pepper"
+};
+
+function normalize(value){
+ const cleaned=value.toLowerCase().trim()
+ .replace(/\s+/g," ");
+ return aliases[cleaned]||cleaned;
+}
+
+function getIngredients(){
+ return [...new Set(
+ document.getElementById("ingredients").value
+ .split(/[,;\n]+/)
+ .map(normalize)
+ .filter(Boolean)
+ )];
+}
+
+const recipes=[];
+
+function addRecipe(name,time,items,steps){
+ recipes.push({
+ name,
+ time,
+ items,
+ steps,
+ required:items.map(item=>item[0])
+ });
+}
+
+addRecipe("Garlic Egg Rice",15,
+ [["cooked rice","1 cup"],
+ ["eggs","2"],
+ ["garlic","1 clove"],
+ ["soy sauce","1 teaspoon"]],
+ [
+ "Mince the garlic.",
+ "Add the garlic and a splash of water to a nonstick pan.",
+ "Add beaten eggs and stir until fully set.",
+ "Add cooked rice and soy sauce. Stir until the rice reaches 165°F."
+ ]);
+
+addRecipe("Classic Egg Fried Rice",15,
+ [["cooked rice","1 cup"],
+ ["eggs","2"],
+ ["oil","1 teaspoon"]],
+ [
+ "Heat oil in a pan.",
+ "Scramble eggs until fully set.",
+ "Add rice and stir-fry until heated to 165°F."
+ ]);
+
+addRecipe("Egg Rice Bowl",15,
+ [["rice","1/2 cup dry"],
+ ["eggs","2"]],
+ [
+ "Cook rice in water according to package directions.",
+ "Boil eggs until whites and yolks are firm.",
+ "Peel, slice and serve eggs over the cooked rice."
+ ]);
+
+addRecipe("Quick Egg and Rice Bowl",10,
+ [["cooked rice","1 cup"],
+ ["eggs","2"]],
+ [
+ "Reheat rice to 165°F.",
+ "Boil eggs until whites and yolks are firm.",
+ "Peel and serve over the rice."
+ ]);
+
+addRecipe("Hard-Boiled Eggs",15,
+ [["eggs","2 or 3"]],
+ [
+ "Place eggs in a saucepan and cover with water.",
+ "Bring to a boil, cover and remove from heat.",
+ "Let stand 12 minutes for large eggs, or until yolks and whites are firm.",
+ "Cool under cold water, peel and serve."
+ ]);
+
+addRecipe("Cheese Omelet",10,
+ [["eggs","2"],
+ ["cheese","1/4 cup"],
+ ["oil","1 teaspoon"]],
+ [
+ "Beat the eggs.",
+ "Heat oil in a nonstick pan.",
+ "Add eggs and cheese.",
+ "Fold and cook until eggs are fully set."
+ ]);
+
+addRecipe("Potato and Egg Bowl",25,
+ [["potatoes","1 medium"],
+ ["eggs","2"]],
+ [
+ "Dice the potato and boil until tender.",
+ "Separately boil eggs until whites and yolks are firm.",
+ "Drain potatoes, peel eggs and combine."
+ ]);
+
+addRecipe("Crispy Potato Skillet",25,
+ [["potatoes","1 large"],
+ ["oil","1 tablespoon"]],
+ [
+ "Dice potatoes into small pieces.",
+ "Heat oil over medium heat.",
+ "Cook potatoes, turning regularly, until golden and tender throughout."
+ ]);
+
+addRecipe("Simple Mashed Potatoes",20,
+ [["potatoes","2 medium"],
+ ["butter","1 tablespoon"]],
+ [
+ "Peel and chop potatoes.",
+ "Boil in water until tender.",
+ "Drain and mash with butter."
+ ]);
+
+addRecipe("Grilled Cheese Sandwich",10,
+ [["bread","2 slices"],
+ ["cheese","2 slices"],
+ ["butter","1 teaspoon"]],
+ [
+ "Place cheese between bread slices.",
+ "Spread butter on the outside of the bread.",
+ "Cook in a skillet over medium-low heat until both sides are golden and cheese melts."
+ ]);
+
+addRecipe("Toasted Cheese Sandwich",10,
+ [["bread","2 slices"],
+ ["cheese","2 slices"]],
+ [
+ "Place cheese between bread slices.",
+ "Toast in a dry nonstick skillet over low heat.",
+ "Turn carefully and cook until cheese melts."
+ ]);
+
+addRecipe("Peanut Butter Banana Sandwich",5,
+ [["bread","2 slices"],
+ ["peanut butter","2 tablespoons"],
+ ["banana","1"]],
+ [
+ "Spread peanut butter on the bread.",
+ "Slice the banana and arrange over the peanut butter.",
+ "Close the sandwich and serve."
+ ]);
+
+addRecipe("Peanut Butter Sandwich",5,
+ [["bread","2 slices"],
+ ["peanut butter","2 tablespoons"]],
+ [
+ "Spread peanut butter evenly on bread.",
+ "Close the sandwich and serve."
+ ]);
+
+addRecipe("Banana Oatmeal",10,
+ [["oats","1/2 cup"],
+ ["banana","1"]],
+ [
+ "Cook oats in water according to package instructions.",
+ "Mash or slice the banana.",
+ "Stir banana into the cooked oatmeal."
+ ]);
+
+addRecipe("Creamy Oatmeal",10,
+ [["oats","1/2 cup"],
+ ["milk","1 cup"]],
+ [
+ "Combine oats and milk in a saucepan.",
+ "Simmer gently according to oat package directions.",
+ "Stir frequently until thick and tender."
+ ]);
+
+addRecipe("Simple Oatmeal",10,
+ [["oats","1/2 cup"]],
+ [
+ "Cook oats with water according to package instructions.",
+ "Stir until tender and serve warm."
+ ]);
+
+addRecipe("Tuna Sandwich",5,
+ [["tuna","1 small can"],
+ ["bread","2 slices"],
+ ["mayonnaise","1 tablespoon"]],
+ [
+ "Drain the canned tuna.",
+ "Mix tuna with mayonnaise.",
+ "Place between bread slices."
+ ]);
+
+addRecipe("Tuna Rice Bowl",10,
+ [["tuna","1 small can"],
+ ["cooked rice","1 cup"]],
+ [
+ "Reheat rice to 165°F.",
+ "Drain the canned tuna.",
+ "Place tuna over the rice and serve."
+ ]);
+
+addRecipe("Tuna Pasta",20,
+ [["tuna","1 small can"],
+ ["pasta","2 ounces dry"],
+ ["oil","1 teaspoon"]],
+ [
+ "Cook pasta according to package directions.",
+ "Drain pasta and canned tuna.",
+ "Combine with oil and serve warm."
+ ]);
+
+addRecipe("Garlic Butter Pasta",20,
+ [["pasta","2 ounces dry"],
+ ["garlic","2 cloves"],
+ ["butter","1 tablespoon"]],
+ [
+ "Cook pasta according to package directions.",
+ "Mince garlic and gently cook in butter.",
+ "Drain pasta and toss with garlic butter."
+ ]);
+
+addRecipe("Tomato Pasta",20,
+ [["pasta","2 ounces dry"],
+ ["tomatoes","2 medium"],
+ ["oil","1 tablespoon"]],
+ [
+ "Cook pasta according to package directions.",
+ "Chop tomatoes.",
+ "Simmer tomatoes in oil until softened into a sauce.",
+ "Drain pasta and combine."
+ ]);
+
+addRecipe("Cheesy Pasta",20,
+ [["pasta","2 ounces dry"],
+ ["cheese","1/3 cup"]],
+ [
+ "Cook pasta according to package directions.",
+ "Drain, reserving a little cooking water.",
+ "Stir cheese into hot pasta with a splash of reserved water until melted."
+ ]);
+
+addRecipe("Chicken Adobo",40,
+ [["chicken","6 ounces"],
+ ["soy sauce","2 tablespoons"],
+ ["vinegar","2 tablespoons"],
+ ["garlic","2 cloves"]],
+ [
+ "Combine chicken, soy sauce, vinegar, garlic and 1/2 cup water in a saucepan.",
+ "Bring to a simmer.",
+ "Cover and cook until chicken reaches 165°F internally.",
+ "Uncover and reduce the sauce to your preferred consistency."
+ ]);
+
+addRecipe("Garlic Chicken",25,
+ [["chicken","6 ounces"],
+ ["garlic","2 cloves"],
+ ["oil","1 teaspoon"]],
+ [
+ "Cut chicken into bite-sized pieces.",
+ "Heat oil and gently cook minced garlic.",
+ "Add chicken and cook, turning regularly, until every piece reaches 165°F internally."
+ ]);
+
+addRecipe("Chicken and Potato Soup",35,
+ [["chicken","6 ounces"],
+ ["potatoes","1 medium"]],
+ [
+ "Cut chicken and potatoes into bite-sized pieces.",
+ "Place in a saucepan with 2 cups of water.",
+ "Simmer until potatoes are tender and chicken reaches 165°F internally."
+ ]);
+
+addRecipe("Chicken Rice Bowl",10,
+ [["cooked chicken","4 ounces"],
+ ["cooked rice","1 cup"]],
+ [
+ "Reheat cooked chicken and rice to 165°F.",
+ "Slice chicken and serve over rice."
+ ]);
+
+addRecipe("Beef and Potato Skillet",30,
+ [["beef","4 ounces ground"],
+ ["potatoes","1 medium"]],
+ [
+ "Dice potatoes and boil until tender.",
+ "Cook ground beef in a skillet until it reaches 160°F.",
+ "Drain potatoes and combine with the beef."
+ ]);
+
+addRecipe("Cheese Quesadilla",10,
+ [["tortilla","1 large"],
+ ["cheese","1/2 cup"]],
+ [
+ "Place cheese on half of the tortilla.",
+ "Fold tortilla in half.",
+ "Toast in a dry skillet on both sides until cheese melts."
+ ]);
+
+addRecipe("Bean Quesadilla",10,
+ [["tortilla","1 large"],
+ ["beans","1/2 cup cooked or canned"],
+ ["cheese","1/4 cup"]],
+ [
+ "Drain canned beans or use fully cooked beans.",
+ "Mash beans slightly and spread on tortilla.",
+ "Add cheese and fold.",
+ "Toast both sides until filling is hot and cheese melts."
+ ]);
+
+addRecipe("Rice and Beans",25,
+ [["rice","1/2 cup dry"],
+ ["beans","1/2 cup cooked or canned"]],
+ [
+ "Cook rice according to package directions.",
+ "Drain canned beans or use fully cooked beans.",
+ "Heat beans and combine with rice."
+ ]);
+
+addRecipe("Quick Rice and Beans",10,
+ [["cooked rice","1 cup"],
+ ["beans","1/2 cup cooked or canned"]],
+ [
+ "Drain canned beans or use fully cooked beans.",
+ "Combine beans and rice in a saucepan with a splash of water.",
+ "Heat until the mixture reaches 165°F."
+ ]);
+
+addRecipe("Potato and Carrot Soup",25,
+ [["potatoes","1 medium"],
+ ["carrot","1"]],
+ [
+ "Wash and dice potato and carrot.",
+ "Add 2 cups of water to a saucepan.",
+ "Simmer vegetables until tender.",
+ "Mash some vegetables into the broth for a thicker soup."
+ ]);
+
+addRecipe("Tomato and Egg Skillet",15,
+ [["tomatoes","2 medium"],
+ ["eggs","2"],
+ ["oil","1 teaspoon"]],
+ [
+ "Chop tomatoes and cook in oil until softened.",
+ "Beat eggs and add to the skillet.",
+ "Stir until eggs are fully set."
+ ]);
+
+// Flexible vegetable combinations
+
+const vegetables=[
+ "carrot","onion","bell pepper",
+ "broccoli","cabbage","spinach",
+ "mushrooms","peas","corn"
+];
+
+vegetables.forEach(veg=>{
+
+ addRecipe(
+ "Egg and "+veg+" scramble",15,
+ [["eggs","2"],[veg,"1/2 cup"],
+ ["oil","1 teaspoon"]],
+ [
+ "Wash and prepare the "+veg+".",
+ "Heat oil and cook the vegetable until tender.",
+ "Add beaten eggs and stir until fully set."
+ ]);
+
+ addRecipe(
+ veg+" rice skillet",15,
+ [["cooked rice","1 cup"],
+ [veg,"1/2 cup"],
+ ["oil","1 teaspoon"]],
+ [
+ "Wash and prepare the "+veg+".",
+ "Cook the vegetable in oil until tender.",
+ "Add cooked rice and stir until it reaches 165°F."
+ ]);
+
+ addRecipe(
+ "Potato and "+veg+" soup",25,
+ [["potatoes","1 medium"],
+ [veg,"1/2 cup"]],
+ [
+ "Wash and chop the vegetables.",
+ "Place in a saucepan with 2 cups of water.",
+ "Simmer until vegetables are tender.",
+ "Mash some potato into the broth if desired."
+ ]);
+
+});
+
+let matches=[];
+let recipeIndex=0;
+
+function findMeal(){
+
+ const available=getIngredients();
+ const output=document.getElementById("kitchenResult");
+ const another=document.getElementById("anotherMeal");
+
+ another.hidden=true;
+
+ if(!available.length){
+ output.textContent="Please enter at least one ingredient.";
+ return;
+ }
+
+ matches=recipes.filter(recipe=>
+ recipe.required.every(item=>available.includes(item))
+ );
+
+ // Prioritize recipes using more available ingredients.
+ matches.sort((a,b)=>
+ b.required.length-a.required.length
+ );
+
+ recipeIndex=0;
+
+ if(!matches.length){
+ output.textContent=
+ "I couldn't find a complete meal using only these ingredients in my current recipe library. Try specifying ingredients separately, including any staples you actually have. No extra ingredients have been assumed.";
+ return;
+ }
+
+ renderRecipe();
+}
+
+function renderRecipe(){
+
+ const recipe=matches[recipeIndex];
+ const output=document.getElementById("kitchenResult");
+
+ output.replaceChildren();
+
+ const card=document.createElement("div");
+ card.className="recipe";
+
+ function addText(tag,value,className){
+ const element=document.createElement(tag);
+ element.textContent=value;
+ if(className)element.className=className;
+ card.appendChild(element);
+ }
+
+ addText("h2",recipe.name);
+ addText("p","⏱ Approximately "+recipe.time+" minutes");
+ addText("p","✓ All listed food ingredients available","success");
+ addText("p","Meal "+(recipeIndex+1)+" of "+matches.length);
+ addText("h3","Ingredients — 1 serving");
+
+ const list=document.createElement("ul");
+
+ recipe.items.forEach(item=>{
+ const li=document.createElement("li");
+ li.textContent=item[1]+" — "+item[0];
+ list.appendChild(li);
+ });
+
+ card.appendChild(list);
+
+ addText("h3","Cooking Instructions");
+
+ const steps=document.createElement("ol");
+
+ recipe.steps.forEach(step=>{
+ const li=document.createElement("li");
+ li.textContent=step;
+ steps.appendChild(li);
+ });
+
+ card.appendChild(steps);
+
+ const unused=getIngredients().filter(item=>
+ !recipe.required.includes(item)
+ );
+
+ if(unused.length){
+ addText("h3","Not needed for this recipe");
+ addText("p",unused.join(", "));
+ }
+
+ addText("p",
+ "Use fresh, safely stored ingredients. Refrigerated leftovers should generally be used within 3–4 days. Check food labels for allergies and dietary restrictions.",
+ "hint");
+
+ output.appendChild(card);
+
+ document.getElementById("anotherMeal").hidden=
+ matches.length<2;
+}
+
+function nextMeal(){
+ if(matches.length<2)return;
+ recipeIndex=(recipeIndex+1)%matches.length;
+ renderRecipe();
+}
+
+function clearKitchen(){
+ document.getElementById("ingredients").value="";
+ document.getElementById("kitchenResult").replaceChildren();
+ document.getElementById("anotherMeal").hidden=true;
+ matches=[];
+ recipeIndex=0;
+}
+
+document.getElementById("ingredients")
+.addEventListener("input",()=>{
+ matches=[];
+ recipeIndex=0;
+ document.getElementById("kitchenResult").replaceChildren();
+ document.getElementById("anotherMeal").hidden=true;
+});
+
+// CONNECTION AND INSTALLATION
+
 function updateStatus(){
  document.getElementById("status").textContent=
  navigator.onLine?"🟢 Online":"🟡 Offline Mode";
@@ -353,14 +985,7 @@ if("serviceWorker" in navigator){
  try{
  await navigator.serviceWorker.register("./sw.js");
  await navigator.serviceWorker.ready;
-
- const cache=await caches.open("food-roulette-623-v1.1");
- await cache.addAll([
- "./icon-192.png",
- "./icon-512.png"
- ]);
-
- console.log("PWA offline assets cached");
+ console.log("PWA ready");
  }catch(error){
  console.log("PWA setup error:",error);
  }
@@ -387,4 +1012,3 @@ document.getElementById("installButton")
 </script>
 </body>
 </html>
-
