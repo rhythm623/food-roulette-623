@@ -1009,6 +1009,650 @@ document.getElementById("installButton")
  document.getElementById("installButton").hidden=true;
 });
 
+// ========================================
+// FOOD ROULETTE 623
+// v1.3 RECIPE FINDER EDITION
+// ========================================
+
+(function(){
+
+const finder=document.createElement("section");
+finder.id="recipeFinder";
+finder.hidden=true;
+
+finder.innerHTML=`
+<div class="panel">
+
+<h2>👨‍🍳 Recipe Finder</h2>
+
+<p>What are you craving today?</p>
+
+<label for="dishSearch">Dish name</label>
+
+<input id="dishSearch"
+type="search"
+placeholder="Example: Chicken Adobo"
+style="width:100%;padding:17px;
+border:0;border-radius:16px;
+font-size:17px;margin:12px 0;">
+
+<label for="recipeServings">
+Number of servings
+</label>
+
+<select id="recipeServings">
+<option value="1">1 serving</option>
+<option value="2">2 servings</option>
+<option value="3">3 servings</option>
+<option value="4" selected>4 servings</option>
+<option value="5">5 servings</option>
+<option value="6">6 servings</option>
+<option value="8">8 servings</option>
+<option value="10">10 servings</option>
+<option value="12">12 servings</option>
+</select>
+
+<label for="recipeDiet">
+Dietary preference
+</label>
+
+<select id="recipeDiet">
+<option value="any">No preference</option>
+<option value="gluten">Avoid gluten ingredients</option>
+<option value="soy">Avoid soy ingredients</option>
+<option value="both">Avoid gluten and soy ingredients</option>
+<option value="vegetarian">Vegetarian</option>
+<option value="dairy">Avoid dairy ingredients</option>
+</select>
+
+<p class="hint">
+Dietary filters are preliminary.
+Always verify product labels and
+cross-contact risks.
+</p>
+
+<button class="gold" id="searchRecipe">
+🔍 FIND MY RECIPE
+</button>
+
+<div id="recipeFinderResult"
+aria-live="polite"></div>
+
+<button class="gold"
+id="nextRecipe" hidden>
+🔄 Find Another Recipe
+</button>
+
+<button class="secondary"
+id="clearRecipe">
+Clear Search
+</button>
+
+</div>
+
+<button class="secondary"
+id="recipeHome">
+🏠 Home Menu
+</button>
+`;
+
+document.querySelector("footer")
+.before(finder);
+
+// Activate Recipe Finder menu button
+
+const recipeButton=
+[...document.querySelectorAll("#home button")]
+.find(button=>
+button.textContent.includes("Recipe Finder"));
+
+recipeButton.removeAttribute("onclick");
+
+recipeButton.addEventListener("click",()=>{
+show("recipeFinder");
+});
+
+// Preserve existing page navigation
+
+const previousShow=window.show;
+
+window.show=function(page){
+
+if(page==="recipeFinder"){
+previousShow("recipeFinder");
+finder.hidden=false;
+}else{
+finder.hidden=true;
+previousShow(page);
+}
+
+window.scrollTo(0,0);
+
+};
+
+document.getElementById("recipeHome")
+.addEventListener("click",()=>{
+show("home");
+});
+
+// Additional full recipes
+
+const fullRecipes=recipes.map(recipe=>({
+...recipe,
+baseServings:1
+}));
+
+function addFull(name,time,items,steps){
+
+fullRecipes.push({
+name,
+time,
+items,
+steps,
+baseServings:1,
+required:items.map(item=>item[0])
+});
+
+}
+
+addFull("Classic Chicken Adobo",45,
+[
+["chicken","6 ounces"],
+["soy sauce","2 tablespoons"],
+["vinegar","2 tablespoons"],
+["garlic","2 cloves"],
+["bay leaf","1"],
+["black pepper","1/4 teaspoon"],
+["oil","1 teaspoon"],
+["water","1/2 cup"]
+],
+[
+"Mince garlic and prepare chicken.",
+"Heat oil and lightly brown chicken.",
+"Add garlic, soy sauce, vinegar, bay leaf, pepper and water.",
+"Bring to a simmer and cover.",
+"Cook until chicken reaches 165°F internally.",
+"Uncover and reduce sauce to desired consistency."
+]);
+
+addFull("Spaghetti with Meat Sauce",35,
+[
+["pasta","3 ounces"],
+["beef","4 ounces"],
+["tomato sauce","1/2 cup"],
+["onion","1/4 cup"],
+["garlic","1 clove"],
+["oil","1 teaspoon"],
+["salt","1/8 teaspoon"]
+],
+[
+"Cook pasta according to package directions.",
+"Heat oil and saute onion and garlic.",
+"Add ground beef and cook to 160°F.",
+"Add tomato sauce and salt.",
+"Simmer for 15 minutes.",
+"Serve sauce over cooked pasta."
+]);
+
+addFull("Chicken Fried Rice",20,
+[
+["cooked rice","1 cup"],
+["cooked chicken","4 ounces"],
+["eggs","1"],
+["carrot","1/4 cup"],
+["peas","1/4 cup"],
+["soy sauce","1 tablespoon"],
+["oil","1 tablespoon"]
+],
+[
+"Prepare chicken and vegetables.",
+"Heat oil in a skillet.",
+"Cook vegetables until tender.",
+"Add egg and scramble until fully set.",
+"Add chicken, rice and soy sauce.",
+"Stir-fry until the mixture reaches 165°F."
+]);
+
+addFull("Pancakes",20,
+[
+["flour","1/2 cup"],
+["milk","1/2 cup"],
+["eggs","1"],
+["baking powder","1 teaspoon"],
+["sugar","1 tablespoon"],
+["butter","1 tablespoon"]
+],
+[
+"Combine flour, sugar and baking powder.",
+"Whisk milk and egg together.",
+"Combine wet and dry ingredients.",
+"Heat a skillet with butter.",
+"Pour small portions of batter.",
+"Flip when bubbles appear and edges set.",
+"Cook until golden and cooked through."
+]);
+
+addFull("French Toast",15,
+[
+["bread","2 slices"],
+["eggs","1"],
+["milk","1/4 cup"],
+["cinnamon","1/4 teaspoon"],
+["butter","1 teaspoon"]
+],
+[
+"Whisk egg, milk and cinnamon.",
+"Dip bread into the mixture.",
+"Heat butter in a skillet.",
+"Cook both sides until golden and egg mixture is fully cooked."
+]);
+
+addFull("Chicken Tacos",25,
+[
+["chicken","5 ounces"],
+["tortilla","2"],
+["lettuce","1/2 cup"],
+["tomatoes","1/4 cup"],
+["cheese","1/4 cup"],
+["oil","1 teaspoon"],
+["taco seasoning","1 teaspoon"]
+],
+[
+"Cut chicken into small pieces.",
+"Heat oil and cook chicken with seasoning.",
+"Cook chicken to 165°F internally.",
+"Warm tortillas.",
+"Fill with chicken, lettuce, tomatoes and cheese."
+]);
+
+addFull("Garlic Butter Salmon",20,
+[
+["salmon","6 ounces"],
+["butter","1 tablespoon"],
+["garlic","2 cloves"],
+["lemon","1/2"],
+["salt","1/8 teaspoon"]
+],
+[
+"Preheat oven to 400°F.",
+"Mince garlic and combine with butter.",
+"Spread garlic butter over salmon.",
+"Add lemon juice and salt.",
+"Bake until salmon reaches 145°F internally."
+]);
+
+addFull("Filipino Garlic Rice",15,
+[
+["cooked rice","1 cup"],
+["garlic","3 cloves"],
+["oil","1 tablespoon"],
+["salt","1/8 teaspoon"]
+],
+[
+"Mince garlic.",
+"Heat oil and cook garlic until golden.",
+"Add cooked rice and salt.",
+"Stir-fry until rice reaches 165°F."
+]);
+
+addFull("Sweet and Tangy Pineapple Spam Skillet",15,
+[
+["spam","4 ounces"],
+["pineapple","1/2 cup"],
+["ketchup","2 tablespoons"]
+],
+[
+"Dice Spam and pineapple.",
+"Brown Spam in a skillet over medium heat.",
+"Add pineapple and ketchup.",
+"Stir and cook until thoroughly heated."
+]);
+
+addFull("Banana Pancakes",15,
+[
+["banana","1"],
+["eggs","2"]
+],
+[
+"Mash banana.",
+"Whisk eggs into mashed banana.",
+"Heat a nonstick skillet over medium-low heat.",
+"Cook small pancakes until set.",
+"Flip carefully and cook through."
+]);
+
+addFull("Chicken Tinola",40,
+[
+["chicken","6 ounces"],
+["ginger","1 tablespoon"],
+["garlic","2 cloves"],
+["onion","1/4 cup"],
+["green papaya","1 cup"],
+["spinach","1/2 cup"],
+["fish sauce","1 teaspoon"],
+["oil","1 teaspoon"],
+["water","2 cups"]
+],
+[
+"Prepare chicken and vegetables.",
+"Heat oil and saute ginger, garlic and onion.",
+"Add chicken and fish sauce.",
+"Add water and simmer.",
+"Add papaya and cook until tender.",
+"Ensure chicken reaches 165°F.",
+"Add spinach and cook until wilted."
+]);
+
+// Ingredient measurement scaling
+
+function scaleAmount(amount,factor){
+
+return amount.replace(
+/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/,
+function(value){
+
+let number=0;
+
+value.split(/\s+/).forEach(part=>{
+
+if(part.includes("/")){
+const parts=part.split("/");
+number+=Number(parts[0])/Number(parts[1]);
+}else{
+number+=Number(part);
+}
+
+});
+
+const scaled=number*factor;
+
+return Number(scaled.toFixed(2)).toString();
+
+});
+
+}
+
+// Preliminary dietary filtering
+
+const glutenRisk=[
+"bread","pasta","flour","tortilla",
+"soy sauce","oats","taco seasoning"
+];
+
+const soyRisk=[
+"soy sauce","tofu","soybeans",
+"oil","mayonnaise","spam",
+"taco seasoning"
+];
+
+const dairyRisk=[
+"milk","butter","cheese",
+"cream","yogurt"
+];
+
+const meatRisk=[
+"chicken","cooked chicken","beef",
+"pork","spam","bacon","tuna",
+"salmon","fish sauce","fish"
+];
+
+function passesDiet(recipe,diet){
+
+const items=recipe.required;
+
+const contains=list=>
+items.some(item=>list.includes(item));
+
+if(diet==="gluten")
+return !contains(glutenRisk);
+
+if(diet==="soy")
+return !contains(soyRisk);
+
+if(diet==="both")
+return !contains(glutenRisk)
+&&!contains(soyRisk);
+
+if(diet==="dairy")
+return !contains(dairyRisk);
+
+if(diet==="vegetarian")
+return !contains(meatRisk);
+
+return true;
+
+}
+
+// Recipe search engine
+
+let finderMatches=[];
+let finderIndex=0;
+
+const searchInput=
+document.getElementById("dishSearch");
+
+const servingsInput=
+document.getElementById("recipeServings");
+
+const dietInput=
+document.getElementById("recipeDiet");
+
+const finderOutput=
+document.getElementById("recipeFinderResult");
+
+const nextButton=
+document.getElementById("nextRecipe");
+
+function searchRecipes(){
+
+const query=searchInput.value
+.toLowerCase().trim();
+
+const diet=dietInput.value;
+
+finderMatches=[];
+finderIndex=0;
+nextButton.hidden=true;
+
+if(!query){
+
+finderOutput.textContent=
+"Please enter a dish name.";
+
+return;
+
+}
+
+const words=query.split(/\s+/);
+
+finderMatches=fullRecipes
+.filter(recipe=>{
+
+const name=recipe.name.toLowerCase();
+
+return words.every(word=>
+name.includes(word))
+&&passesDiet(recipe,diet);
+
+});
+
+finderMatches.sort((a,b)=>
+Number(b.name.toLowerCase()===query)
+-Number(a.name.toLowerCase()===query)
+);
+
+if(!finderMatches.length){
+
+finderOutput.textContent=
+"No matching recipe was found in the current offline library for this search and dietary preference. Try another dish name or search for a simpler term.";
+
+return;
+
+}
+
+renderFinderRecipe();
+
+}
+
+// Display complete recipe
+
+function renderFinderRecipe(){
+
+if(!finderMatches.length)return;
+
+const recipe=finderMatches[finderIndex];
+
+const servings=Number(servingsInput.value);
+
+const factor=servings/recipe.baseServings;
+
+finderOutput.replaceChildren();
+
+const card=document.createElement("div");
+
+card.className="recipe";
+
+function text(tag,value,className){
+
+const element=document.createElement(tag);
+
+element.textContent=value;
+
+if(className)
+element.className=className;
+
+card.appendChild(element);
+
+}
+
+text("h2",recipe.name);
+
+text("p",
+"⏱ Approximately "+recipe.time+" minutes");
+
+text("p","🍽 Servings: "+servings);
+
+text("p",
+"Recipe "+(finderIndex+1)+
+" of "+finderMatches.length);
+
+text("p","📚 Built-in offline recipe","success");
+
+text("h3","Ingredients");
+
+const list=document.createElement("ul");
+
+recipe.items.forEach(item=>{
+
+const li=document.createElement("li");
+
+li.textContent=
+scaleAmount(item[1],factor)
++" — "+item[0];
+
+list.appendChild(li);
+
+});
+
+card.appendChild(list);
+
+text("h3","Cooking Instructions");
+
+const steps=document.createElement("ol");
+
+recipe.steps.forEach(step=>{
+
+const li=document.createElement("li");
+
+li.textContent=step;
+
+steps.appendChild(li);
+
+});
+
+card.appendChild(steps);
+
+text("p",
+"Measurements are estimates. Adjust pan size, cooking water and cooking time for larger batches. Follow safe internal cooking temperatures.",
+"hint");
+
+text("p",
+"Dietary filters screen listed ingredients only. They do not certify recipes as allergen-free. Verify every product label and cross-contact risk.",
+"notice");
+
+finderOutput.appendChild(card);
+
+nextButton.hidden=finderMatches.length<2;
+
+}
+
+document.getElementById("searchRecipe")
+.addEventListener("click",searchRecipes);
+
+nextButton.addEventListener("click",()=>{
+
+if(finderMatches.length<2)return;
+
+finderIndex=
+(finderIndex+1)%finderMatches.length;
+
+renderFinderRecipe();
+
+});
+
+servingsInput.addEventListener(
+"change",renderFinderRecipe);
+
+dietInput.addEventListener("change",()=>{
+
+if(searchInput.value.trim())
+searchRecipes();
+
+});
+
+searchInput.addEventListener("input",()=>{
+
+finderMatches=[];
+finderIndex=0;
+finderOutput.replaceChildren();
+nextButton.hidden=true;
+
+});
+
+searchInput.addEventListener("keydown",event=>{
+
+if(event.key==="Enter"){
+event.preventDefault();
+searchRecipes();
+}
+
+});
+
+document.getElementById("clearRecipe")
+.addEventListener("click",()=>{
+
+searchInput.value="";
+finderMatches=[];
+finderIndex=0;
+finderOutput.replaceChildren();
+nextButton.hidden=true;
+
+});
+
+// Update version footer
+
+document.querySelector("footer").innerHTML=`
+Made with He[ART]. Built with Passion.<br>
+Project 623 • Project #08<br>
+Food Roulette 623<br>
+Version 1.3 • Recipe Finder Edition<br>
+December 2, 2026
+`;
+
+})();
+
+// END RECIPE FINDER EDITION
+
 </script>
 </body>
 </html>
