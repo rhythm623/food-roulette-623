@@ -1,6 +1,8 @@
 
 
+
 const CACHE = "food-roulette-623-v1.4";
+
 
 const FILES = [
   "./",
