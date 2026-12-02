@@ -1707,6 +1707,390 @@ December 2, 2026
 
 // END RECIPE FINDER EDITION
 
+// ========================================
+// FOOD ROULETTE 623
+// v1.5 RESTAURANT FINDER EDITION
+// ========================================
+
+(function(){
+
+const restaurant=document.createElement("section");
+
+restaurant.id="restaurantFinder";
+restaurant.hidden=true;
+
+restaurant.innerHTML=`
+<div class="panel">
+
+<h2>📍 Restaurant Finder</h2>
+
+<p>Less deciding. More dining.</p>
+
+<button class="gold" id="rfGPS">
+📍 Use My Location
+</button>
+
+<p id="rfLocation" class="hint">
+Enter a ZIP code or use your location.
+</p>
+
+<label for="rfZip">US ZIP Code</label>
+
+<input id="rfZip"
+type="text"
+inputmode="numeric"
+maxlength="5"
+placeholder="Enter ZIP code"
+style="width:100%;padding:17px;
+border:0;border-radius:16px;
+font-size:17px;margin:12px 0;">
+
+<label for="rfMeal">Meal preference</label>
+
+<select id="rfMeal">
+<option value="">Any meal</option>
+<option>Breakfast</option>
+<option>Lunch</option>
+<option>Dinner</option>
+<option>Brunch</option>
+</select>
+
+<label for="rfCuisine">Cuisine</label>
+
+<select id="rfCuisine">
+<option value="">Any cuisine</option>
+<option>American</option>
+<option>Filipino</option>
+<option>Mexican</option>
+<option>Italian</option>
+<option>Japanese</option>
+<option>Chinese</option>
+<option>Korean</option>
+<option>Thai</option>
+<option>Indian</option>
+<option>Mediterranean</option>
+<option>Vietnamese</option>
+<option>Seafood</option>
+<option>BBQ</option>
+</select>
+
+<label for="rfDiet">
+Dietary preference
+</label>
+
+<select id="rfDiet">
+<option value="">No preference</option>
+<option value="gluten-free options">
+Gluten avoidance
+</option>
+<option value="soy-free options">
+Soy avoidance
+</option>
+<option value="gluten-free and soy-free options">
+Gluten and soy avoidance
+</option>
+<option value="vegetarian options">
+Vegetarian
+</option>
+<option value="dairy-free options">
+Dairy avoidance
+</option>
+</select>
+
+<p class="notice">
+Dietary searches are suggestions only.
+Contact the restaurant to verify
+ingredients, preparation methods
+and cross-contact risks.
+</p>
+
+<button class="gold" id="rfSearch">
+🔍 FIND RESTAURANTS
+</button>
+
+<button class="secondary" id="rfSpin">
+🎡 SURPRISE ME WITH A CUISINE
+</button>
+
+<p id="rfResult"
+aria-live="polite"
+class="success"></p>
+
+<a id="rfMapLink"
+target="_blank"
+rel="noopener noreferrer"
+hidden
+style="display:block;padding:17px;
+background:#ffcf69;color:#18251c;
+border-radius:16px;font-weight:bold;
+text-decoration:none;margin:12px 0;">
+🗺️ View Restaurants on Maps
+</a>
+
+<p class="hint">
+Restaurant listings, hours, reviews
+and directions are provided by Google Maps.
+Internet connection required.
+</p>
+
+<button class="secondary" id="rfClear">
+Clear Search
+</button>
+
+</div>
+
+<button class="secondary" id="rfHome">
+🏠 Home Menu
+</button>
+`;
+
+document.querySelector("footer")
+.before(restaurant);
+
+const get=id=>document.getElementById(id);
+
+const restaurantButton=
+[...document.querySelectorAll("#home button")]
+.find(button=>
+button.textContent.includes("Restaurant Finder"));
+
+restaurantButton.removeAttribute("onclick");
+
+restaurantButton.addEventListener("click",()=>{
+show("restaurantFinder");
+});
+
+const previousShow=window.show;
+
+window.show=function(page){
+
+restaurant.hidden=true;
+
+previousShow(page);
+
+if(page==="restaurantFinder"){
+restaurant.hidden=false;
+}
+
+window.scrollTo(0,0);
+
+};
+
+get("rfHome").addEventListener("click",()=>{
+show("home");
+});
+
+let coordinates=null;
+let gpsRequest=0;
+
+function resetResults(){
+
+get("rfResult").textContent="";
+get("rfMapLink").hidden=true;
+get("rfMapLink").removeAttribute("href");
+
+}
+
+get("rfGPS").addEventListener("click",()=>{
+
+resetResults();
+
+if(!navigator.geolocation){
+
+get("rfLocation").textContent=
+"Location unavailable. Enter a ZIP code.";
+
+return;
+
+}
+
+const request=++gpsRequest;
+
+get("rfLocation").textContent=
+"Finding your location...";
+
+navigator.geolocation.getCurrentPosition(
+
+position=>{
+
+if(request!==gpsRequest)return;
+
+coordinates=
+position.coords.latitude.toFixed(5)+","+
+position.coords.longitude.toFixed(5);
+
+get("rfZip").value="";
+
+get("rfLocation").textContent=
+"✓ Current location detected.";
+
+},
+
+()=>{
+
+if(request!==gpsRequest)return;
+
+coordinates=null;
+
+get("rfLocation").textContent=
+"Location unavailable. Please enter a ZIP code.";
+
+},
+
+{
+enableHighAccuracy:false,
+timeout:12000,
+maximumAge:60000
+}
+
+);
+
+});
+
+get("rfZip").addEventListener("input",()=>{
+
+gpsRequest++;
+coordinates=null;
+
+get("rfLocation").textContent=
+"Using your manual ZIP code.";
+
+resetResults();
+
+});
+
+function findRestaurants(){
+
+resetResults();
+
+if(!navigator.onLine){
+
+get("rfResult").textContent=
+"Restaurant Finder requires an internet connection.";
+
+return;
+
+}
+
+const zip=get("rfZip").value.trim();
+
+if(zip&&!/^\d{5}$/.test(zip)){
+
+get("rfResult").textContent=
+"Please enter a valid five-digit ZIP code.";
+
+return;
+
+}
+
+if(!zip&&!coordinates){
+
+get("rfResult").textContent=
+"Please use your location or enter a ZIP code.";
+
+return;
+
+}
+
+const meal=get("rfMeal").value;
+const cuisine=get("rfCuisine").value;
+const diet=get("rfDiet").value;
+
+const location=zip?
+zip+", USA":coordinates;
+
+const query=[
+meal,
+cuisine,
+"restaurants",
+diet,
+"near",
+location
+].filter(Boolean).join(" ");
+
+const url=
+"https://www.google.com/maps/search/?api=1&query="+
+encodeURIComponent(query);
+
+get("rfMapLink").href=url;
+get("rfMapLink").hidden=false;
+
+get("rfResult").textContent=
+"Your restaurant search is ready!";
+
+}
+
+get("rfSearch").addEventListener(
+"click",findRestaurants);
+
+let lastCuisine="";
+
+get("rfSpin").addEventListener("click",()=>{
+
+const choices=[...get("rfCuisine").options]
+.map(option=>option.value)
+.filter(value=>value&&value!==lastCuisine);
+
+const choice=choices[
+Math.floor(Math.random()*choices.length)
+];
+
+lastCuisine=choice;
+
+get("rfCuisine").value=choice;
+
+findRestaurants();
+
+if(!get("rfMapLink").hidden){
+
+get("rfResult").textContent=
+"🎡 Tonight's cuisine: "+choice+"!";
+
+}
+
+});
+
+["rfMeal","rfCuisine","rfDiet"]
+.forEach(id=>{
+
+get(id).addEventListener(
+"change",resetResults);
+
+});
+
+get("rfClear").addEventListener("click",()=>{
+
+gpsRequest++;
+coordinates=null;
+lastCuisine="";
+
+get("rfZip").value="";
+get("rfMeal").value="";
+get("rfCuisine").value="";
+get("rfDiet").value="";
+
+get("rfLocation").textContent=
+"Enter a ZIP code or use your location.";
+
+resetResults();
+
+});
+
+window.addEventListener(
+"offline",resetResults);
+
+document.querySelector("footer").innerHTML=`
+Made with He[ART]. Built with Passion.<br>
+Project 623 • Project #08<br>
+Food Roulette 623<br>
+Version 1.5 • Restaurant Finder Edition<br>
+December 2, 2026
+`;
+
+})();
+
+// END RESTAURANT FINDER EDITION
+
 </script>
 </body>
 </html>
