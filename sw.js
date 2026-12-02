@@ -1,10 +1,13 @@
 
-const CACHE = "food-roulette-623-v1.1";
+
+const CACHE = "food-roulette-623-v1.2";
 
 const FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -30,27 +33,43 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  if (new URL(event.request.url).origin !== self.location.origin) return;
+
+  if (
+    new URL(event.request.url).origin
+    !== self.location.origin
+  ) return;
 
   event.respondWith(
     fetch(event.request).then(response => {
       if (response.ok) {
         const copy = response.clone();
+
         event.waitUntil(
           caches.open(CACHE).then(cache =>
             cache.put(event.request, copy)
           )
         );
       }
+
       return response;
+
     }).catch(async () => {
-      const cached = await caches.match(event.request);
+      const cache = await caches.open(CACHE);
+
+      const cached = await cache.match(
+        event.request,
+        {ignoreSearch: true}
+      );
+
       if (cached) return cached;
+
       if (event.request.mode === "navigate") {
-        const home = await caches.match("./index.html");
+        const home = await cache.match("./index.html");
         if (home) return home;
       }
+
       return new Response("Offline", {status: 503});
     })
   );
 });
+
