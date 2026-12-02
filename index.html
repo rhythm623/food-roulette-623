@@ -1649,6 +1649,60 @@ Version 1.3 • Recipe Finder Edition<br>
 December 2, 2026
 `;
 
+// ========================================
+// v1.4 SMART DIETARY EDITION
+// ========================================
+
+soyRisk.push("gluten-free tamari");
+
+function addDietaryAdobo(name, sauce, warning){
+
+addFull(name,45,
+[
+["chicken","6 ounces"],
+[sauce,"2 tablespoons"],
+["vinegar","2 tablespoons"],
+["garlic","2 cloves"],
+["bay leaf","1"],
+["black pepper","1/4 teaspoon"],
+["olive oil","1 teaspoon"],
+["water","1/2 cup"]
+],
+[
+warning,
+"Mince garlic and prepare chicken.",
+"Heat olive oil and lightly brown chicken.",
+"Add garlic, "+sauce+", vinegar, bay leaf, pepper and the listed amount of water.",
+"Bring to a simmer and cover.",
+"Cook until chicken reaches 165°F internally.",
+"Uncover and reduce sauce to desired consistency."
+]);
+
+}
+
+addDietaryAdobo(
+"Gluten-Free Style Chicken Adobo",
+"gluten-free tamari",
+"Verify that the tamari is labeled gluten-free. Tamari still contains soy. Check all other ingredients and cross-contact risks."
+);
+
+addDietaryAdobo(
+"Gluten and Soy Avoidance Chicken Adobo",
+"coconut aminos",
+"Use coconut aminos verified free of gluten and soy. Check all other ingredients and cross-contact risks."
+);
+
+document.querySelector("footer").innerHTML=`
+Made with He[ART]. Built with Passion.<br>
+Project 623 • Project #08<br>
+Food Roulette 623<br>
+Version 1.4 • Smart Dietary Edition<br>
+December 2, 2026
+`;
+
+// END SMART DIETARY EDITION
+
+
 })();
 
 // END RECIPE FINDER EDITION
